@@ -1,0 +1,22 @@
+name: Refresh prices
+on:
+  schedule:
+    - cron: '30 4 * * *'
+    - cron: '30 10 * * *' # a second try, when the morning one was too early
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: prices
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 prices.py
+      - run: |
+          git diff --quiet prices.json && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh prices" prices.json
+          git push
